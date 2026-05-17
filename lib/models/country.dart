@@ -40,6 +40,7 @@ class Country {
     required this.capitals,
     required this.population,
     required this.languages,
+    this.currencies = const <String>[],
     required this.flagUrl,
     required this.googleMapsUrl,
     required this.openStreetMapsUrl,
@@ -53,6 +54,7 @@ class Country {
   final List<String> capitals;
   final int population;
   final List<String> languages;
+  final List<String> currencies;
   final String flagUrl;
   final String googleMapsUrl;
   final String openStreetMapsUrl;
@@ -97,6 +99,17 @@ class Country {
         .where((language) => language.trim().isNotEmpty)
         .toList();
 
+    final currencies = <String>[];
+    final currenciesMap = _readMap(json['currencies']);
+    for (final currency in currenciesMap.values) {
+      if (currency is Map) {
+        final name = _readString(currency['name'], fallback: '');
+        if (name.isNotEmpty) {
+          currencies.add(name);
+        }
+      }
+    }
+
     final capitalData = json['capital'];
     final capitals = capitalData is List
         ? capitalData.whereType<String>().toList()
@@ -120,6 +133,7 @@ class Country {
       capitals: capitals,
       population: population,
       languages: languages,
+      currencies: currencies,
       flagUrl: flagUrl,
       googleMapsUrl: googleMapsUrl,
       openStreetMapsUrl: openStreetMapsUrl,
